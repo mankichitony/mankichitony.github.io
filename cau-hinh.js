@@ -10,6 +10,8 @@ window.CH={
   ga4:'',         // Google Analytics, dạng 'G-XXXXXXX'
   metaPixel:'',   // Facebook, dãy số
   tiktokPixel:'', // TikTok, chuỗi chữ và số
+  // Nhận đặt hàng trên web: true là mở, false là tạm ngưng (nút mua dẫn sang Shopee).
+  nhanDon:false,
   // Giảm giá toàn web, tính theo %. Để 0 là bán giá gốc. Đổi số này thì phải tạo lại trang tĩnh (sp/, qua-tet.html, index.html).
   giam:10,
   // Email nhận đơn

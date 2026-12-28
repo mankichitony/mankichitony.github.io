@@ -21,6 +21,8 @@ const cho=p=>p.v.every(v=>v.length>3);
 const ban=p=>stock(p)?p.v.filter(v=>v[2]):p.v,lo=p=>Math.min(...ban(p).map(v=>v[1])),hi=p=>Math.max(...ban(p).map(v=>v[1]));
 const gia=p=>lo(p)===hi(p)?d(lo(p)):'Từ '+d(lo(p));
 const giam=window.CH.giam||0,cu=g=>giam?` <s>${d(g)}</s> <em>-${giam}%</em>`:'',gocLo=p=>Math.min(...ban(p).map(v=>v.goc));
+// Tạm ngưng nhận đơn: hàng có mã số là hàng đang có trên Shopee, giá bên đó là giá gốc.
+const NGUNG=!window.CH.nhanDon,muaNgoai=(p,v)=>/^\d+$/.test(p.id)?`<div class="buy"><a class="btn" href="https://shopee.vn/product/1195569561/${p.id}" rel="noopener">Mua trên Shopee, ${d(v.goc)}</a></div><p class="note"><b>Web đang tạm ngưng nhận đơn.</b> Giá trên Shopee là ${d(v.goc)}, chưa giảm ${giam}% như giá web. Phí ship và đổi trả theo Shopee.</p>`:'<div class="buy"><button class="btn" disabled>Tạm ngưng nhận đơn</button></div><p class="note"><b>Web đang tạm ngưng nhận đơn.</b> Món này chưa có trên Shopee.</p>';
 const lotus='<svg viewBox="0 0 40 40" fill="none" stroke="#f3c766" stroke-width="1.6" aria-hidden="true"><path d="M20 7c5 5 6 13 0 22-6-9-5-17 0-22Z"/><path d="M14 14c-4-1-6 0-6 0 0 8 5 14 12 15M26 14c4-1 6 0 6 0 0 8-5 14-12 15"/></svg>';
 const pic=(p,i=0,nho=true)=>p.img[i]?`<img src="img/${i||!nho?p.img[i]:'nho/'+p.img[0].replace('.jpg','.webp')}" alt="${e(p.name)}" width="480" height="480" ${nho?'loading="lazy"':'fetchpriority="high"'}>`:`<div class="noimg">${lotus}Chờ ảnh thật</div>`;
 const duong=p=>XEM_TRUOC?'#sp-'+p.id:'sp/'+p.u+'.html';
@@ -56,11 +58,11 @@ function product(p){
   const inCart=(cart.find(l=>l.id===p.id&&l.k===view.k)||{n:0}).n,max=v[2]-inCart;
   $('sp').firstElementChild.innerHTML=`<a class="back" href="#san-pham">← Tất cả sản phẩm</a><div class="g"><div><div class="big">${pic(p,view.i,false)}</div>${p.img.length>1?`<div class="th">${p.img.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===view.i}" aria-label="Ảnh ${i+1}"><img src="img/${m}" alt=""></button>`).join('')}</div>`:''}${giam&&p.ag?`<p class="sm" style="margin-top:10px">Giá in trên ảnh là giá trước khi giảm ${giam}%.</p>`:''}</div>
 <div><h1>${e(p.name)}</h1><p class="giaz"><span class="pr big2">${d(v[1])}</span>${cu(v.goc)}</p>
-<p class="sm">${v.length>3?'Đang chờ ảnh thật, shop tạm chưa nhận đặt.':p.wait?'Hàng sắp về, đặt trước được. Shop gọi báo ngày giao khi xác nhận đơn.':v[2]?'Còn hàng':'Tạm hết hàng'}</p><br>
+<p class="sm">${v.length>3?'Đang chờ ảnh thật, shop tạm chưa nhận đặt.':p.wait?NGUNG?'Hàng sắp về':'Hàng sắp về, đặt trước được. Shop gọi báo ngày giao khi xác nhận đơn.':v[2]?'Còn hàng':'Tạm hết hàng'}</p><br>
 ${p.v.length>1?`<b>Phân loại</b><div class="vs">${p.v.map((x,i)=>`<button data-k="${i}" class="${x[2]?'':'no'}" aria-pressed="${i===view.k}">${e(x[0])}</button>`).join('')}</div>`:''}
-${open?`<div class="qty"><button data-n="-1" aria-label="Bớt một">−</button><output>${view.n}</output><button data-n="1" aria-label="Thêm một">+</button></div>
+${NGUNG?muaNgoai(p,v):open?`<div class="qty"><button data-n="-1" aria-label="Bớt một">−</button><output>${view.n}</output><button data-n="1" aria-label="Thêm một">+</button></div>
 <div class="buy"><button class="btn" data-add="1" ${max<1?'disabled':''}>${max<1?'Đã đủ số shop nhận đặt':p.wait?'Đặt trước':'Thêm vào giỏ'}</button><button class="btn gold" data-add="2">${p.wait?'Đặt ngay':'Mua ngay'}</button></div>`:`<div class="buy"><button class="btn" disabled>${v.length>3?'Chờ ảnh thật':'Tạm hết hàng'}</button></div>`}
-<p class="note"><b>Đơn từ ${d(FREE_SHIP)} miễn phí ship.</b> Đơn dưới mức này khách trả phí ship. Trả tiền khi nhận hàng. Đổi trả trong 7 ngày nếu hàng lỗi hoặc giao sai mẫu.</p></div></div>
+${NGUNG?'':`<p class="note"><b>Đơn từ ${d(FREE_SHIP)} miễn phí ship.</b> Đơn dưới mức này khách trả phí ship. Trả tiền khi nhận hàng. Đổi trả trong 7 ngày nếu hàng lỗi hoặc giao sai mẫu.</p>`}</div></div>
 <div class="desc"><h2>Mô tả sản phẩm</h2>${descHTML(p)}</div>
 <div class="rel"><h2>Cùng nhóm</h2><div class="grid">${SP.filter(x=>x.cat===p.cat&&x!==p&&!x.wait&&stock(x)).slice(0,4).map(card).join('')}</div></div>`;
 }
@@ -86,6 +88,7 @@ async function moXa(){
 function chonXa(o){if(o.them)o={x:o.x,cu:''};form.ma=o.x.ma;form.xa=o.x.ten;form.cu=o.cu;$('xa').value=o.x.ten;$('xc').textContent=o.cu?'Trước là '+o.cu:'';$('e-xa').textContent='';$('xa').removeAttribute('aria-invalid');dong();$('dc').focus()}
 const ghi=()=>{for(const i of['ten','sdt','dc','cc','gc','tinh'])form[i]=$(i).value.trim();if(!form.ma)form.xa=$('xa').value.trim()};
 function gio(){
+  if(NGUNG){$('gio').firstElementChild.innerHTML='<h2>Web tạm ngưng nhận đơn</h2><p style="margin:10px 0 20px">Anh chị chọn sản phẩm rồi bấm Mua trên Shopee.</p><a class="btn" href="./#san-pham">Xem sản phẩm</a>';return}
   if(loi){$('gio').firstElementChild.innerHTML=`<h2>Đơn chưa gửi được</h2><p style="margin:10px 0">Đường truyền đang trục trặc, shop <b>chưa nhận</b> được đơn này. Anh chị bấm gửi lại, hoặc sao chép nội dung dưới đây gửi về <a href="mailto:${e(CH.email)}">${e(CH.email)}</a>${CH.zalo?' hoặc Zalo '+e(CH.zalo):''}.</p><pre id="nd">${e(loi)}</pre><div class="buy"><button class="btn" data-lai="1">Quay lại gửi lần nữa</button><button class="btn gold" data-chep="1">Sao chép đơn</button></div>`;return}
   const T=cart.reduce((a,l)=>a+l.n*by(l.id).v[l.k][1],0),w=$('gio').firstElementChild;
   if(don){w.innerHTML=`<h2>${XEM_TRUOC?'Đơn thử đã tạo xong':'Đã gửi đơn'}</h2><p style="margin-top:10px">${XEM_TRUOC?'Đây là nội dung shop sẽ nhận khi web mở bán. Đơn này chưa được gửi đi đâu.':'Shop sẽ gọi lại để xác nhận trước khi gửi hàng.'}</p><pre>${e(don)}</pre><br><a class="btn" href="#san-pham" data-new="1">Về trang sản phẩm</a>`;return}
@@ -102,7 +105,7 @@ function gio(){
 <button class="btn">Đặt hàng, trả tiền khi nhận</button><p class="sm" style="margin-top:10px">Bấm đặt hàng là anh chị đồng ý để shop dùng các thông tin trên để xác nhận và giao đơn, theo <a href="chinh-sach.html#bao-mat">chính sách bảo mật</a>. Shop gọi xác nhận đơn rồi mới gửi hàng.${cart.some(l=>by(l.id).wait)?' Đơn có món sắp về, shop báo ngày giao khi gọi.':''}</p></form></div>`;
 }
 function send(){
-  if(dangGui)return;ghi();const tinh=TINH.find(t=>t[0]===form.tinh);
+  if(dangGui||NGUNG)return;ghi();const tinh=TINH.find(t=>t[0]===form.tinh);
   const so=form.sdt.replace(/[\s.\-]/g,'').replace(/^\+?84/,'0');
   const er={ten:form.ten?'':'Điền tên người nhận.',sdt:/^0\d{9}$/.test(so)?'':'Số điện thoại cần đủ 10 số, bắt đầu bằng 0.',tinh:tinh?'':'Chọn tỉnh, thành phố.',xa:form.ma||tuDo&&form.xa?'':'Chọn phường, xã trong danh sách.',dc:form.dc.length>1?'':'Điền số nhà, tên đường hoặc thôn xóm.'};
   let bad;for(const i in er){$('e-'+i).textContent=er[i];$(i).setAttribute('aria-invalid',!!er[i]);if(er[i]&&!bad)bad=i}
@@ -155,6 +158,6 @@ $('gio').addEventListener('keydown',x=>{if(x.target.id!=='xa')return;const mo=!$
 $('gio').addEventListener('submit',x=>{x.preventDefault();send()});
 addEventListener('hashchange',route);
 $('pv').hidden=!XEM_TRUOC;
-if(NHA)$('wn').textContent='Đặt trước được. Shop gọi báo ngày giao trước khi gửi, nhận hàng mới trả tiền.';
+if(NHA)$('wn').textContent=NGUNG?'Shop báo khi hàng về.':'Đặt trước được. Shop gọi báo ngày giao trước khi gửi, nhận hàng mới trả tiền.';
 save();list();route();
 }

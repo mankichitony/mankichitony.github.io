@@ -49,6 +49,13 @@ document.querySelectorAll('[data-shop]').forEach(x=>{x.innerHTML=o('Chủ shop',
 const han=new Date(CH.nhacTetDenHet+'T23:59:59+07:00');
 document.querySelectorAll('[data-tet]').forEach(x=>x.hidden=Date.now()>han);
 
+// ----- Tạm ngưng nhận đơn -----
+if(!CH.nhanDon){
+  document.body.classList.add('ngung');
+  document.querySelectorAll('.tet').forEach(x=>{x.hidden=false;x.firstElementChild.textContent='Web đang tạm ngưng nhận đơn. Anh chị mua trên Shopee của shop, giá Shopee chưa giảm 10%.'});
+  document.querySelectorAll('[data-mon]').forEach(x=>{const n=document.createElement('p');n.className='sm';n.textContent='Bộ này tạm ngưng nhận đặt.';x.replaceWith(n)});
+}
+
 // ----- Giỏ -----
 window.demGio=()=>{const c=document.getElementById('cn');if(c)c.textContent=(doc('gio')||[]).reduce((a,l)=>a+l.n,0)};demGio();
 document.addEventListener('click',x=>{const b=x.target.closest('[data-mon]');if(!b)return;x.preventDefault();

@@ -143,3 +143,6 @@ footer .in{display:inline;padding:0}
 .p em,.giaz em{font-style:normal;font-size:13px;font-weight:600;background:var(--gold);color:#3b0509;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .giaz s{font-size:18px;margin-left:8px}.giaz em{font-size:15px}
 .bo .bg{flex-wrap:wrap;gap:4px 10px}.bg s{font-size:15px;color:var(--soft);font-weight:400}
+
+/* Tạm ngưng nhận đơn */
+.ngung .cartb,.ngung #pol,.ngung #how>.w>h2,.ngung #how ol,.ngung .bg span{display:none}
