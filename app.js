@@ -20,10 +20,11 @@ const stock=p=>p.v.reduce((a,v)=>a+v[2],0);
 const cho=p=>p.v.every(v=>v.length>3);
 const ban=p=>stock(p)?p.v.filter(v=>v[2]):p.v,lo=p=>Math.min(...ban(p).map(v=>v[1])),hi=p=>Math.max(...ban(p).map(v=>v[1]));
 const gia=p=>lo(p)===hi(p)?d(lo(p)):'Từ '+d(lo(p));
+const giam=window.CH.giam||0,cu=g=>giam?` <s>${d(g)}</s> <em>-${giam}%</em>`:'',gocLo=p=>Math.min(...ban(p).map(v=>v.goc));
 const lotus='<svg viewBox="0 0 40 40" fill="none" stroke="#f3c766" stroke-width="1.6" aria-hidden="true"><path d="M20 7c5 5 6 13 0 22-6-9-5-17 0-22Z"/><path d="M14 14c-4-1-6 0-6 0 0 8 5 14 12 15M26 14c4-1 6 0 6 0 0 8-5 14-12 15"/></svg>';
 const pic=(p,i=0,nho=true)=>p.img[i]?`<img src="img/${i||!nho?p.img[i]:'nho/'+p.img[0].replace('.jpg','.webp')}" alt="${e(p.name)}" width="480" height="480" ${nho?'loading="lazy"':'fetchpriority="high"'}>`:`<div class="noimg">${lotus}Chờ ảnh thật</div>`;
 const duong=p=>XEM_TRUOC?'#sp-'+p.id:'sp/'+p.u+'.html';
-const card=p=>`<a class="card" href="${duong(p)}"><div class="ph">${pic(p)}${cho(p)?'<span class="tag off">Chờ ảnh thật</span>':p.wait?'<span class="tag">Sắp về</span>':stock(p)?'':'<span class="tag off">Tạm hết hàng</span>'}</div><b>${e(p.name)}</b><div class="p"><span class="pr">${gia(p)}</span>${p.v.length>1?`<div class="sm">${p.v.length} phân loại</div>`:''}</div></a>`;
+const card=p=>`<a class="card" href="${duong(p)}"><div class="ph">${pic(p)}${cho(p)?'<span class="tag off">Chờ ảnh thật</span>':p.wait?'<span class="tag">Sắp về</span>':stock(p)?'':'<span class="tag off">Tạm hết hàng</span>'}</div><b>${e(p.name)}</b><div class="p"><span class="pr">${gia(p)}</span>${cu(gocLo(p))}${p.v.length>1?`<div class="sm">${p.v.length} phân loại</div>`:''}</div></a>`;
 
 let cat='',cart=[],view={};
 window.napGio=()=>{try{cart=JSON.parse(localStorage.getItem('gio')||'[]').filter(l=>{const p=by(l.id),v=p&&p.v[l.k];if(!v||!(l.n>0)||!v[2])return false;l.n=Math.min(l.n,v[2]);return true})}catch{}};napGio();
@@ -53,8 +54,8 @@ function product(p){
   if(view.da!==p.id){view.da=p.id;ghiNhan('ViewContent',[{id:p.id,ten:p.name,gia:p.v[view.k][1],n:1}],p.v[view.k][1])}
   const v=p.v[view.k],open=v[2]>0;
   const inCart=(cart.find(l=>l.id===p.id&&l.k===view.k)||{n:0}).n,max=v[2]-inCart;
-  $('sp').firstElementChild.innerHTML=`<a class="back" href="#san-pham">← Tất cả sản phẩm</a><div class="g"><div><div class="big">${pic(p,view.i,false)}</div>${p.img.length>1?`<div class="th">${p.img.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===view.i}" aria-label="Ảnh ${i+1}"><img src="img/${m}" alt=""></button>`).join('')}</div>`:''}</div>
-<div><h1>${e(p.name)}</h1><p class="pr big2">${d(v[1])}</p>
+  $('sp').firstElementChild.innerHTML=`<a class="back" href="#san-pham">← Tất cả sản phẩm</a><div class="g"><div><div class="big">${pic(p,view.i,false)}</div>${p.img.length>1?`<div class="th">${p.img.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===view.i}" aria-label="Ảnh ${i+1}"><img src="img/${m}" alt=""></button>`).join('')}</div>`:''}${giam&&p.ag?`<p class="sm" style="margin-top:10px">Giá in trên ảnh là giá trước khi giảm ${giam}%.</p>`:''}</div>
+<div><h1>${e(p.name)}</h1><p class="giaz"><span class="pr big2">${d(v[1])}</span>${cu(v.goc)}</p>
 <p class="sm">${v.length>3?'Đang chờ ảnh thật, shop tạm chưa nhận đặt.':p.wait?'Hàng sắp về, đặt trước được. Shop gọi báo ngày giao khi xác nhận đơn.':v[2]?'Còn hàng':'Tạm hết hàng'}</p><br>
 ${p.v.length>1?`<b>Phân loại</b><div class="vs">${p.v.map((x,i)=>`<button data-k="${i}" class="${x[2]?'':'no'}" aria-pressed="${i===view.k}">${e(x[0])}</button>`).join('')}</div>`:''}
 ${open?`<div class="qty"><button data-n="-1" aria-label="Bớt một">−</button><output>${view.n}</output><button data-n="1" aria-label="Thêm một">+</button></div>
